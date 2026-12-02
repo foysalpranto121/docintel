@@ -14,8 +14,9 @@ and the audit history.
 
 https://github.com/user-attachments/assets/2f9fa9b6-4379-4106-bd6e-1d2e08464db8
 
-If the player does not load, open [`docs/walkthrough/walkthrough.mp4`](docs/walkthrough/walkthrough.mp4).
-Step-by-step notes are in [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md).
+* [Watch on Google Drive](https://drive.google.com/file/d/1BpufNZrxnK-IHTEOI96jG3aRbWC_bZxn/view)
+* Video file in this repo: [`docs/walkthrough/walkthrough.mp4`](docs/walkthrough/walkthrough.mp4)
+* Step-by-step notes: [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md)
 
 ![Invoice review: source page beside extracted fields](docs/screenshots/06_review_error.png)
 
