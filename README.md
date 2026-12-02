@@ -179,3 +179,11 @@ The most important ones:
 | `REVIEW_CONFIDENCE_THRESHOLD` | `0.6` | fields below go to review |
 | `AMOUNT_ABS_TOLERANCE` | `0.02` | rounding tolerance for arithmetic checks |
 | `DATE_DAY_FIRST` | `true` | how ambiguous dates like 03/04/2025 are read |
+
+## License
+
+[MIT](LICENSE) © 2026 foysalpranto121.
+
+Third-party dependencies keep their own licences. Note that PyMuPDF, used for PDF rendering, is licensed under
+AGPL-3.0 (or a commercial licence from Artifex): check its terms before distributing DocIntel or running it as a
+service.
