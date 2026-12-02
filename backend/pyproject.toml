@@ -1,0 +1,16 @@
+[project]
+name = "docintel-backend"
+version = "1.0.0"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/worker/*"]
+
+[tool.ruff]
+line-length = 120

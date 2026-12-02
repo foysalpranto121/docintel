@@ -1,0 +1,6 @@
+Invoice Number;Date;Vendor;Client;Net Amount;Tax Amount;Grand Total;Currency
+INV-2025-41054;06/07/2025;Orion Electronics GmbH;;11138.95;;11138.95;GBP
+BL-2026-18351;03/10/2026;Blue River Logistics Inc;Riverbank Hospital;114344.55;11434.46;125779.01;BDT
+TX-2026-61880;18/05/2026;Delta Office Solutions;Gulshan Foods Ltd;11018.74;2203.75;13222.49;INR
+SI-2024-30376;25/04/2024;Northwind Traders LLC;Riverbank Hospital;23564.93;4712.99;28277.92;EUR
+TX-2026-85635;12/07/2026;Northwind Traders LLC;Metro Pharmacy Chain;100528.78;10052.88;110631.66;INR

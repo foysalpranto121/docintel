@@ -1,0 +1,123 @@
+erDiagram
+    documents ||--o{ document_pages : "has"
+    documents ||--o{ document_chunks : "indexed as"
+    documents ||--o{ invoices : "contains"
+    documents ||--o{ processing_events : "history"
+    documents ||--o{ validation_issues : "document-level"
+    documents |o--o{ documents : "duplicate_of"
+    invoices ||--o{ line_items : "has"
+    invoices ||--o{ validation_issues : "flags"
+    invoices ||--o{ corrections : "audit log"
+    documents ||--o{ reconciliations : "source / target"
+
+    documents {
+        uuid id PK
+        string original_filename
+        string file_type "pdf png jpg tiff xlsx xls csv"
+        bigint size_bytes
+        string sha256 "idx, exact-duplicate detection"
+        string storage_path
+        string status "queued processing completed needs_review failed"
+        string stage
+        int progress
+        int attempts
+        int page_count
+        int ocr_page_count
+        int invoice_count
+        string error_code
+        text error_message
+        jsonb warnings
+        uuid duplicate_of_id FK
+        int processing_ms
+        timestamptz created_at
+        timestamptz completed_at
+    }
+    document_pages {
+        uuid id PK
+        uuid document_id FK
+        int page_number "unique per doc"
+        string sheet_name
+        string method "digital ocr spreadsheet failed"
+        float ocr_confidence
+        text text "GIN to_tsvector index"
+    }
+    document_chunks {
+        uuid id PK
+        uuid document_id FK
+        int page_number
+        int chunk_index
+        text content
+        string embedding_model
+        vector embedding "vector(384), HNSW cosine"
+    }
+    invoices {
+        uuid id PK
+        uuid document_id FK
+        int segment_index
+        int page_start
+        int page_end
+        string source_ref
+        string invoice_number
+        date invoice_date
+        string supplier_name
+        string customer_name
+        numeric subtotal "18,2"
+        numeric tax
+        numeric total
+        string currency "ISO-4217"
+        jsonb field_confidence
+        jsonb evidence
+        string extraction_method "rules llm hybrid spreadsheet"
+        jsonb extraction_warnings
+        jsonb raw_extraction
+        bool needs_review
+        string review_status
+        bool is_corrected
+        string duplicate_key "supplier|number, idx"
+    }
+    line_items {
+        uuid id PK
+        uuid invoice_id FK
+        int position
+        text description
+        numeric quantity
+        numeric unit_price
+        numeric amount
+    }
+    validation_issues {
+        uuid id PK
+        uuid document_id FK
+        uuid invoice_id FK "null = document-level"
+        string code
+        string severity "error warning"
+        string field
+        text message
+        jsonb details
+    }
+    processing_events {
+        uuid id PK
+        uuid document_id FK
+        int attempt
+        string stage
+        string status
+        text message
+        int duration_ms
+        jsonb details
+    }
+    corrections {
+        uuid id PK
+        uuid invoice_id FK
+        string field
+        text old_value
+        text new_value
+        string corrected_by
+        text reason
+    }
+    reconciliations {
+        uuid id PK
+        uuid source_document_id FK
+        uuid target_document_id FK
+        string kind
+        jsonb summary
+        jsonb results
+    }

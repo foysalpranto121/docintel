@@ -1,0 +1,17 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+*.db
+*.db-wal
+*.db-shm
+backend/storage/
+backend/evaluation/dataset/
+node_modules/
+.next/
+*.tsbuildinfo
+frontend/next-env.d.ts
+.DS_Store
+dump.rdb

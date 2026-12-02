@@ -1,0 +1,13 @@
+{
+ "documents": 60,
+ "pages": 103,
+ "upload_s": 1.0,
+ "total_s": 14.4,
+ "docs_per_min": 249.5,
+ "pages_per_min": 428.4,
+ "statuses": {
+  "completed": 47,
+  "needs_review": 13
+ },
+ "workers": "1 celery worker x concurrency 2, OCR_WORKERS=2, 2 vCPU"
+}

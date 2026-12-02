@@ -1,0 +1,57 @@
+digraph DocIntel {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.45, ranksep=0.6, pad=0.3, bgcolor="white", compound=true, splines=spline];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#9aa3b2", fillcolor="#ffffff", margin="0.18,0.08"];
+  edge  [fontname="Helvetica", fontsize=9.5, color="#4a5160", arrowsize=0.7];
+
+  user [label="Finance / AP user\n(browser)", shape=oval, fillcolor="#eef0f4"];
+
+  subgraph cluster_fe {
+    label="Frontend — Next.js 16 (React 19)"; style="rounded,filled"; fillcolor="#f3f8f8"; color="#0f6e6e"; fontcolor="#0f6e6e";
+    ui  [label="UI pages\nupload · documents · review/edit\nsearch · cross-verify · dashboard"];
+    bff [label="BFF proxy  /api/backend/*\nadds X-API-Key server-side\nstreams uploads"];
+  }
+
+  subgraph cluster_api {
+    label="API — FastAPI (stateless, scale to N replicas)"; style="rounded,filled"; fillcolor="#f5f7fc"; color="#2557c7"; fontcolor="#2557c7";
+    rest   [label="REST /api/v1\nAPI-key auth · rate limit · security headers\nPydantic validation · consistent errors"];
+    upload [label="Upload service\nstream to disk · size limit\nmagic-byte check · SHA-256"];
+    q      [label="Search / review / reconciliation\nservices"];
+  }
+
+  subgraph cluster_data {
+    label="Data & messaging"; style="rounded,filled"; fillcolor="#fbfbfc"; color="#9aa3b2";
+    redis [label="Redis\nCelery broker\nrate-limit counters", shape=cylinder, fillcolor="#fdeceb", color="#c0262d"];
+    pg    [label="PostgreSQL 16 + pgvector\ndocuments · pages · invoices · line items\nissues · events · corrections · reconciliations\nGIN full-text index · HNSW vector index", shape=cylinder, fillcolor="#e8eefc", color="#2557c7"];
+    files [label="File storage\nDocker volume\n(S3-compatible in prod)", shape=cylinder, fillcolor="#fff6e5", color="#a35200"];
+  }
+
+  subgraph cluster_workers {
+    label="Background workers — Celery (acks_late, retries, horizontal scale)"; style="rounded,filled"; fillcolor="#f2f8f4"; color="#18794e"; fontcolor="#18794e";
+    detect  [label="1. Detect\nmagic bytes"];
+    parse   [label="2. Parse\nPDF text layer\nper-page OCR (Tesseract+OpenCV)\nXLSX/XLS/CSV"];
+    segment [label="3. Segment\ninvoice boundaries\nin batch PDFs"];
+    extract [label="4. Extract\nrules ⊕ LLM (hybrid)\nanti-hallucination grounding"];
+    validate[label="5. Validate\nmath · completeness\nduplicates · confidence"];
+    index   [label="6. Index\nchunks + embeddings"];
+    beat    [label="Celery beat\nstale-job sweeper", style="rounded,dashed,filled"];
+    { rank=same; detect; parse; segment; extract; validate; index; }
+    detect -> parse -> segment -> extract -> validate -> index [color="#18794e", weight=10];
+  }
+
+  llm [label="LLM API\nClaude (tool use) or any\nOpenAI-compatible endpoint\nschema-constrained JSON", fillcolor="#f6f0ff", color="#6b3fc9"];
+
+  user -> ui -> bff;
+  bff -> rest [label="HTTPS JSON / multipart"];
+  rest -> upload; rest -> q;
+  upload -> files [label="original file"];
+  rest -> pg [label="status · results\ncorrections"];
+  q -> pg [label="FTS + kNN"];
+  rest -> redis [label="enqueue job"];
+  redis -> detect [label="consume job"];
+  beat -> redis [style=dashed, label="re-queue\nstale jobs", constraint=false];
+  parse -> files [style=dashed, label="read", constraint=false];
+  extract -> llm [style=dashed, label="text segment →\nstructured fields"];
+  validate -> pg [label="invoices · issues", constraint=false];
+  index -> pg [label="vectors", constraint=false];
+  detect -> beat [style=invis];
+}
