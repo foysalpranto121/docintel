@@ -6,6 +6,17 @@ validates the arithmetic and completeness, flags duplicates and inconsistencies 
 cross-verifies documents against each other (PDF ↔ PDF, PDF ↔ Excel). Everything is searchable through a REST API
 and a web UI.
 
+## Demo
+
+A 99-second walkthrough of the running app: uploading 15 mixed files (digital and scanned PDFs, images, Excel,
+CSV), live processing, the review queue, side-by-side invoice review with a total-mismatch error, correcting it,
+and the audit history.
+
+https://github.com/user-attachments/assets/2f9fa9b6-4379-4106-bd6e-1d2e08464db8
+
+If the player does not load, open [`docs/walkthrough/walkthrough.mp4`](docs/walkthrough/walkthrough.mp4).
+Step-by-step notes are in [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md).
+
 ![Invoice review: source page beside extracted fields](docs/screenshots/06_review_error.png)
 
 ![Architecture](docs/diagrams/architecture.png)
