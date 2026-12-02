@@ -271,3 +271,19 @@ def test_semantic_search_is_not_monopolised_by_one_large_document(client, files,
     upload(client, ("big.pdf", synth.render_pdf(big), "application/pdf"), files.digital_pdf, files.xlsx_flat)
     res = client.get("/api/v1/search", params={"q": "invoice total supplier", "mode": "semantic"}).json()
     assert {r["filename"] for r in res["results"]} == {"big.pdf", "classic.pdf", "register.xlsx"}
+
+
+def test_page_preview_rendering(client, files):
+    pdf_id = upload(client, files.batch_pdf).json()["accepted"][0]["id"]
+    r = client.get(f"/api/v1/documents/{pdf_id}/pages/2/preview", params={"width": 600})
+    assert r.status_code == 200 and r.headers["content-type"] == "image/png" and r.content.startswith(b"\x89PNG")
+    from PIL import Image
+
+    assert Image.open(io.BytesIO(r.content)).width == 600
+    assert client.get(f"/api/v1/documents/{pdf_id}/pages/99/preview").status_code == 404
+    tif_id = upload(client, files.tiff_multipage).json()["accepted"][0]["id"]
+    assert client.get(f"/api/v1/documents/{tif_id}/pages/2/preview").status_code == 200
+    xls_id = upload(client, files.xlsx_flat).json()["accepted"][0]["id"]
+    assert client.get(f"/api/v1/documents/{xls_id}/pages/1/preview").status_code == 415
+    cfg = client.get("/api/v1/stats").json()["config"]
+    assert cfg["extractor"] == "rules" and cfg["embedding_model"].startswith("hashing")

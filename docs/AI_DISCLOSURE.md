@@ -93,7 +93,7 @@ measured the metrics, and recorded the walkthrough.
   frontend, migrations, Docker setup and CI.
 * Wrote the synthetic, labeled dataset generator. It also added a *held-out layout*, deliberately not used to
   tune the extractor, to measure generalisation honestly.
-* Ran the 125 backend tests on SQLite and PostgreSQL plus the frontend tests, ran the evaluation end-to-end on
+* Ran the 126 backend tests on SQLite and PostgreSQL plus the frontend tests, ran the evaluation end-to-end on
   PostgreSQL, ran the full stack with real Celery workers, and recorded the walkthrough with a headless browser.
 * Iterated on real measurements. Examples: table-rule removal for OCR after spotting digit errors; robust CSV
   encoding detection after a test failure; a semantic-search fix (pgvector `ef_search` and per-document diversity)

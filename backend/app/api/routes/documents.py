@@ -5,7 +5,7 @@ import uuid
 from collections import defaultdict
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
@@ -198,6 +198,21 @@ def get_history(document_id: uuid.UUID, db: Session = Depends(get_db)):
         "id": str(c.id), "invoice_id": str(c.invoice_id), "invoice_number": num, "field": c.field,
         "old_value": c.old_value, "new_value": c.new_value, "corrected_by": c.corrected_by, "reason": c.reason,
         "created_at": c.created_at.isoformat()} for c, num in corrections])
+
+
+@router.get("/{document_id}/pages/{page_number}/preview", summary="Rendered page image (PNG) for side-by-side review",
+            responses={200: {"content": {"image/png": {}}}})
+def page_preview(document_id: uuid.UUID, page_number: int, width: int = Query(1100, ge=200, le=2000),
+                 db: Session = Depends(get_db)):
+    """Renders a PDF page or an image frame at the requested width. Spreadsheets have no visual page (415)."""
+    from app.services.preview import PreviewUnavailable, render_preview
+
+    doc = get_document_or_404(db, document_id)
+    try:
+        png = render_preview(doc.storage_path, doc.file_type, page_number, width, get_settings())
+    except PreviewUnavailable as exc:
+        raise HTTPException(exc.status, str(exc))
+    return Response(png, media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})
 
 
 @router.get("/{document_id}/file", summary="Download the original file")

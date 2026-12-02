@@ -1,11 +1,10 @@
-Name                                   Stmts   Miss  Cover
 ----------------------------------------------------------
 app/__init__.py                            0      0   100%
 app/api/__init__.py                        0      0   100%
 app/api/routes/__init__.py                 0      0   100%
-app/api/routes/documents.py              144      7    95%
+app/api/routes/documents.py              153      7    95%
 app/api/routes/invoices.py                77      5    94%
-app/api/routes/misc.py                    96      9    91%
+app/api/routes/misc.py                   100      9    91%
 app/config.py                             69      0   100%
 app/db.py                                 50     13    74%
 app/extraction/__init__.py                 0      0   100%
@@ -14,7 +13,7 @@ app/extraction/extractor.py               77      9    88%
 app/extraction/grounding.py               84     11    87%
 app/extraction/llm.py                    128     12    91%
 app/extraction/normalize.py              182     34    81%
-app/extraction/rules.py                  309     29    91%
+app/extraction/rules.py                  309     25    92%
 app/extraction/schema.py                  37      1    97%
 app/extraction/spreadsheet_mapper.py      89     15    83%
 app/logging_setup.py                      32     10    69%
@@ -34,6 +33,7 @@ app/security.py                           90     18    80%
 app/services/__init__.py                   0      0   100%
 app/services/embeddings.py                93     11    88%
 app/services/pipeline.py                 217      9    96%
+app/services/preview.py                   42      6    86%
 app/services/queue.py                     33     10    70%
 app/services/reconciliation.py            79     11    86%
 app/services/review.py                    94      5    95%
@@ -41,5 +41,5 @@ app/services/search.py                   170     27    84%
 app/services/storage.py                   71      0   100%
 app/services/validation.py               114     11    90%
 ----------------------------------------------------------
-TOTAL                                   3455    354    90%
-125 passed in 19.17s
+TOTAL                                   3510    356    90%
+126 passed in 22.85s

@@ -4,8 +4,8 @@ Run on 2026-12-02 in the build VM (Python 3.13, PostgreSQL 16.x + pgvector 0.6, 
 
 | Suite | Tests | Failures | Errors | Time |
 |---|---|---|---|---|
-| Backend on SQLite (with coverage) | 125 | 0 | 0 | 19.2 s |
-| Backend on PostgreSQL + pgvector | 125 | 0 | 0 | 17.1 s |
+| Backend on SQLite (with coverage) | 126 | 0 | 0 | 22.8 s |
+| Backend on PostgreSQL + pgvector | 126 | 0 | 0 | 19.5 s |
 | Frontend (vitest) | 6 | 0 | 0 | < 1 s |
 | Frontend type-check + production build (`tsc`, `next build`) | — | 0 | 0 | — |
 
@@ -20,12 +20,12 @@ Run on 2026-12-02 in the build VM (Python 3.13, PostgreSQL 16.x + pgvector 0.6, 
 | Spreadsheet parsing | `test_processing.py`, `test_extraction.py` | title rows above header, multiple sheets, legacy XLS, `;` + Windows-1252 CSV, malformed CSV rows, empty / corrupt files, column synonym + fuzzy mapping, line-item grouping, header/line sheet join |
 | AI extraction | `test_extraction.py`, `test_llm_and_validation.py` | all 3 layouts end-to-end, missing fields → null, due date ≠ invoice date, VAT Reg No ≠ tax, item named "Tax consulting", multi-invoice segmentation across page breaks, forced tool call, hybrid agreement, **hallucinated values discarded**, OCR-tolerant grounding, **prompt-injection** routed to review, LLM failure → retry → rules fallback, OpenAI-compatible provider, truncation |
 | Validation | `test_llm_and_validation.py`, `test_api.py` | clean invoice, total / line / sum mismatches, rounding tolerance, missing required/optional fields, negative amounts, tax rate, dates, currency, low confidence, duplicates (scan of same invoice), duplicate file, cross-source match |
-| API endpoints | `test_api.py` | auth (missing/invalid/rotated key), security headers, rate limiting, multi-format upload, rejections (type / content / empty / size / count), filename sanitising, status/batch status/results/pages/history/download, filters, 404/422, corrections + audit + re-validation, approval, CSV export injection safety, keyword/semantic/hybrid search, PDF↔Excel and PDF↔PDF cross-verification, reprocess, stats, delete |
+| API endpoints | `test_api.py` | auth (missing/invalid/rotated key), security headers, rate limiting, multi-format upload, rejections (type / content / empty / size / count), filename sanitising, status/batch status/results/pages/history/download, filters, 404/422, corrections + audit + re-validation, approval, CSV export injection safety, keyword/semantic/hybrid search, PDF↔Excel and PDF↔PDF cross-verification, page-preview rendering (PDF, multi-page TIFF, 415 for spreadsheets), reprocess, stats, delete |
 | Failure scenarios | `test_failures.py` | corrupted / encrypted / blank files, non-invoice document, transient error → retry → success, crash → fails after max attempts with no partial data, single OCR page failure doesn't fail the document, bulk reprocess of failed jobs (skipping permanent errors), 409 on reprocess while processing |
 
 ## Test inventory
 
-<details><summary><b>test_api</b> (19)</summary>
+<details><summary><b>test_api</b> (20)</summary>
 
 - `test_requires_api_key`
 - `test_health_and_security_headers`
@@ -46,6 +46,7 @@ Run on 2026-12-02 in the build VM (Python 3.13, PostgreSQL 16.x + pgvector 0.6, 
 - `test_pdf_vs_pdf_cross_verification`
 - `test_reprocess_and_stats`
 - `test_semantic_search_is_not_monopolised_by_one_large_document`
+- `test_page_preview_rendering`
 </details>
 
 <details><summary><b>test_extraction</b> (39)</summary>
@@ -169,7 +170,6 @@ Run on 2026-12-02 in the build VM (Python 3.13, PostgreSQL 16.x + pgvector 0.6, 
 - `test_corrupt_xlsx`
 - `test_header_row_scoring`
 </details>
-
 
 ## Reproduce
 

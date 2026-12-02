@@ -157,7 +157,15 @@ def stats(db: Session = Depends(get_db)):
     inv_corrected = db.scalar(select(func.count()).select_from(Invoice).where(Invoice.is_corrected.is_(True))) or 0
     issues = db.execute(select(ValidationIssue.code, func.count()).group_by(ValidationIssue.code)
                         .order_by(func.count().desc()).limit(12)).all()
+    from app.config import get_settings
+    from app.extraction.extractor import Extractor
+    from app.services.embeddings import get_embedder
+
+    settings = get_settings()
     return {
+        "config": {"extractor": Extractor(settings).mode, "llm_model": settings.llm_model if
+                   Extractor(settings).mode != "rules" else None, "embedding_model": get_embedder().name,
+                   "queue_mode": settings.queue_mode},
         "documents": {"total": total_docs, "by_status": by_status, "by_type": by_type,
                       "success_rate": round(succeeded / terminal, 4) if terminal else None,
                       "failure_rate": round(by_status.get(DocumentStatus.FAILED, 0) / terminal, 4) if terminal else None},

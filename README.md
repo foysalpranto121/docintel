@@ -6,6 +6,8 @@ validates the arithmetic and completeness, flags duplicates and inconsistencies 
 cross-verifies documents against each other (PDF ↔ PDF, PDF ↔ Excel). Everything is searchable through a REST API
 and a web UI.
 
+![Invoice review: source page beside extracted fields](docs/screenshots/06_review_error.png)
+
 ![Architecture](docs/diagrams/architecture.png)
 
 ## Highlights
@@ -17,7 +19,7 @@ and a web UI.
 | **Extraction** | `rules` (deterministic), `llm` (Claude tool-use or any OpenAI-compatible API, schema-constrained) or `hybrid` (LLM ⊕ rules cross-check). Every value carries a confidence score and the evidence text it came from. |
 | **No invented values** | Grounding discards any LLM value that is not in the document. Missing data comes back as `null`, and nothing is computed or inferred. |
 | **Validation** | Missing fields, invalid numbers / dates / currencies, `subtotal + tax ≠ total`, `qty × price ≠ amount`, line-item sum ≠ subtotal, unusual tax rate, low confidence, duplicate invoices, duplicate files |
-| **Review** | Edit any field or line item; each correction is audited and re-validated. Approval workflow included. |
+| **Review** | Side-by-side view: the rendered source page next to the extracted fields, with per-field confidence and source evidence. Edit any field or line item; every correction is audited and re-validated. Approval workflow included. |
 | **Cross-verification** | Matches invoices between two documents (OCR-tolerant number matching, then supplier + date + total) and reports per-field differences |
 | **Search** | PostgreSQL full-text (GIN) + pgvector semantic search (HNSW), combined with reciprocal-rank fusion and structured filters |
 | **Scale & reliability** | Celery workers with `acks_late`, retries with back-off, idempotent re-runs, crash recovery through a stale-job sweeper, streaming uploads, constant-memory page streaming |
@@ -109,7 +111,7 @@ curl -X POST -H "X-API-Key: $KEY" http://localhost:8000/api/v1/jobs/reprocess-fa
 ## Tests
 
 ```bash
-cd backend && python -m pytest                     # 125 tests, SQLite, ~20 s
+cd backend && python -m pytest                     # 126 tests, SQLite, ~20 s
 TEST_DATABASE_URL=postgresql+psycopg://...  python -m pytest   # same suite on PostgreSQL + pgvector
 cd frontend && npm test                            # unit tests (vitest)
 ```
@@ -141,7 +143,7 @@ backend/
   alembic/             migrations (pgvector, GIN full-text, HNSW)
   tests/               pytest suite
   evaluation/          synthetic labeled data generator, evaluation runner, report generator, results
-frontend/              Next.js 16 app (UI + server-side API proxy)
+frontend/              Next.js 16 app (UI + server-side API proxy), IBM Plex type, design tokens in app/globals.css
 docs/                  architecture, database schema, API, evaluation, tests, AI disclosure, walkthrough
 scripts/               walkthrough recorder (Playwright)
 docker-compose.yml · Makefile
@@ -154,6 +156,7 @@ docker-compose.yml · Makefile
 * [API reference](docs/API.md) (+ [`openapi.json`](docs/openapi.json))
 * [Evaluation report](docs/EVALUATION_REPORT.md)
 * [Test results](docs/TEST_RESULTS.md)
+* [UI design](docs/UI_DESIGN.md)
 * [Walkthrough](docs/WALKTHROUGH.md) (video: `docs/walkthrough/walkthrough.mp4`, screenshots in `docs/screenshots/`)
 * [AI prompts & AI-assisted development disclosure](docs/AI_DISCLOSURE.md)
 

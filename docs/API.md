@@ -20,6 +20,7 @@ Base URL `http://localhost:8000`. Interactive docs: `/docs` (Swagger UI), `/redo
 | `GET` | `/api/v1/documents/{id}/results` | Extracted invoices: fields, `field_confidence`, `evidence`, line items, validation issues |
 | `GET` | `/api/v1/documents/{id}/pages?limit&offset` | Extracted text per page/sheet (`method`, `ocr_confidence`), paginated |
 | `GET` | `/api/v1/documents/{id}/history` | Processing events (stage, status, duration, attempt) and manual corrections |
+| `GET` | `/api/v1/documents/{id}/pages/{n}/preview?width=1100` | Rendered page image (PNG) of a PDF page or image frame, for side-by-side review. Spreadsheets return 415 |
 | `GET` | `/api/v1/documents/{id}/file` | Download the original file |
 | `POST` | `/api/v1/documents/{id}/reprocess?force=false` | Re-run the pipeline (409 while processing unless `force`) |
 | `DELETE` | `/api/v1/documents/{id}` | Delete the document, its results and the stored file |
